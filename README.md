@@ -1,5 +1,6 @@
 # LLM-ZeroBulk: Training-Free $O(1)$ Symbolic Attention Surgery, Self-Recall-Error KV Routing, CliffordLM & Zero-Overhead Taint Automata
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25521472.svg)](https://doi.org/10.5281/zenodo.25521472)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **LLM-ZeroBulk** is an open-source, reproducible empirical research suite applying **zero-bulk-parameter mathematical operators** to **pretrained transformers (`Qwen2.5-1.5B-Instruct`)** and **from-scratch sequence models (`CliffordLM`)**—separating what genuinely works from viral KV-compression hype through strict, query-agnostic A/B benchmarks on consumer CPU hardware.
@@ -106,4 +107,17 @@ python -u scripts/run_cliffordlm_study.py
 
 ## Citation
 
-See [`CITATION.cff`](CITATION.cff) or use the GitHub *"Cite this repository"* button.
+If you use LLM-ZeroBulk or its benchmarks in your research, please cite:
+
+```bibtex
+@software{lewis2026llmzerobulk,
+  author       = {Lewis, Laeron},
+  title        = {{LLM-ZeroBulk: Training-Free O(1) Symbolic Attention Surgery, Self-Recall-Error KV Routing, CliffordLM, and Zero-Overhead Taint Automata}},
+  year         = {2026},
+  month        = dec,
+  publisher    = {Zenodo},
+  version      = {v0.1.0},
+  doi          = {10.5281/zenodo.25521472},
+  url          = {https://doi.org/10.5281/zenodo.25521472}
+}
+```

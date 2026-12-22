@@ -11,6 +11,7 @@ repository-code: "https://github.com/lun-lun-lun-lun/llm-zerobulk"
 url: "https://github.com/lun-lun-lun-lun/llm-zerobulk"
 license: "MIT"
 version: "0.1.0"
+doi: "10.5281/zenodo.25521472"
 date-released: "2026-12-22"
 keywords:
   - "large language models"
