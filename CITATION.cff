@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use LLM-ZeroBulk or its pretrained LLM / CliffordLM benchmarks, please cite it as below."
+type: software
+title: "LLM-ZeroBulk: Training-Free O(1) Symbolic Attention Surgery, Self-Recall-Error KV Routing, CliffordLM, and Zero-Overhead Taint Automata"
+authors:
+  - family-names: "Lewis"
+    given-names: "Laeron"
+    affiliation: "Queen's University"
+    orcid: "https://orcid.org/0009-0004-5418-4965"
+repository-code: "https://github.com/lun-lun-lun-lun/llm-zerobulk"
+url: "https://github.com/lun-lun-lun-lun/llm-zerobulk"
+license: "MIT"
+version: "0.1.0"
+date-released: "2026-12-22"
+keywords:
+  - "large language models"
+  - "KV-cache compression"
+  - "attention head collapse"
+  - "needle in a haystack"
+  - "Clifford algebra"
+  - "Delta rule"
+  - "prompt injection defense"
+  - "taint automaton"
+  - "state tracking"

@@ -1,0 +1,542 @@
+{
+  "pillar1_state_tracking": {
+    "parity_z2": {
+      "transformer": {
+        "total_params": 39504,
+        "mixer_bulk_params": 18432,
+        "ffn_params": 20736,
+        "embed_and_norm_params": 336,
+        "train_sec": 29.94,
+        "acc_by_len": {
+          "16": 0.4897,
+          "32": 0.4933,
+          "64": 0.5045,
+          "128": 0.5002
+        }
+      },
+      "looped_transformer": {
+        "total_params": 19824,
+        "mixer_bulk_params": 9216,
+        "ffn_params": 10368,
+        "embed_and_norm_params": 240,
+        "train_sec": 33.0,
+        "acc_by_len": {
+          "16": 0.5131,
+          "32": 0.5114,
+          "64": 0.495,
+          "128": 0.496
+        }
+      },
+      "positive_ssm": {
+        "total_params": 39600,
+        "mixer_bulk_params": 18528,
+        "ffn_params": 20736,
+        "embed_and_norm_params": 336,
+        "train_sec": 30.31,
+        "acc_by_len": {
+          "16": 0.5284,
+          "32": 0.5009,
+          "64": 0.5011,
+          "128": 0.5011
+        }
+      },
+      "zero_bulk_clifford": {
+        "total_params": 21072,
+        "mixer_bulk_params": 0,
+        "ffn_params": 20736,
+        "embed_and_norm_params": 336,
+        "train_sec": 34.9,
+        "acc_by_len": {
+          "16": 0.5075,
+          "32": 0.5009,
+          "64": 0.4965,
+          "128": 0.4981
+        }
+      },
+      "clifford_rotor": {
+        "total_params": 45290,
+        "mixer_bulk_params": 24218,
+        "ffn_params": 20736,
+        "embed_and_norm_params": 336,
+        "train_sec": 161.65,
+        "acc_by_len": {
+          "16": 1.0,
+          "32": 0.9927,
+          "64": 0.8312,
+          "128": 0.6218
+        }
+      },
+      "clifford_hybrid": {
+        "total_params": 30288,
+        "mixer_bulk_params": 9216,
+        "ffn_params": 20736,
+        "embed_and_norm_params": 336,
+        "train_sec": 13.47,
+        "acc_by_len": {
+          "16": 0.5134,
+          "32": 0.5133,
+          "64": 0.4946,
+          "128": 0.4965
+        }
+      }
+    },
+    "nonabelian_s5": {
+      "transformer": {
+        "total_params": 40368,
+        "mixer_bulk_params": 18432,
+        "ffn_params": 20736,
+        "embed_and_norm_params": 1200,
+        "train_sec": 22.09,
+        "acc_by_len": {
+          "16": 0.2122,
+          "32": 0.1927,
+          "64": 0.2042,
+          "128": 0.1981
+        }
+      },
+      "looped_transformer": {
+        "total_params": 20688,
+        "mixer_bulk_params": 9216,
+        "ffn_params": 10368,
+        "embed_and_norm_params": 1104,
+        "train_sec": 43.88,
+        "acc_by_len": {
+          "16": 0.2053,
+          "32": 0.2006,
+          "64": 0.1996,
+          "128": 0.1996
+        }
+      },
+      "positive_ssm": {
+        "total_params": 40464,
+        "mixer_bulk_params": 18528,
+        "ffn_params": 20736,
+        "embed_and_norm_params": 1200,
+        "train_sec": 28.6,
+        "acc_by_len": {
+          "16": 0.1991,
+          "32": 0.1986,
+          "64": 0.2,
+          "128": 0.1977
+        }
+      },
+      "zero_bulk_clifford": {
+        "total_params": 21936,
+        "mixer_bulk_params": 0,
+        "ffn_params": 20736,
+        "embed_and_norm_params": 1200,
+        "train_sec": 22.66,
+        "acc_by_len": {
+          "16": 0.1978,
+          "32": 0.1947,
+          "64": 0.2059,
+          "128": 0.2018
+        }
+      },
+      "clifford_rotor": {
+        "total_params": 46154,
+        "mixer_bulk_params": 24218,
+        "ffn_params": 20736,
+        "embed_and_norm_params": 1200,
+        "train_sec": 101.17,
+        "acc_by_len": {
+          "16": 0.6759,
+          "32": 0.295,
+          "64": 0.2014,
+          "128": 0.1979
+        }
+      },
+      "clifford_hybrid": {
+        "total_params": 31152,
+        "mixer_bulk_params": 9216,
+        "ffn_params": 20736,
+        "embed_and_norm_params": 1200,
+        "train_sec": 40.44,
+        "acc_by_len": {
+          "16": 0.2112,
+          "32": 0.1934,
+          "64": 0.2014,
+          "128": 0.2013
+        }
+      }
+    }
+  },
+  "pillar2_mqar": {
+    "transformer": {
+      "total_params": 84352,
+      "mixer_bulk_params": 32768,
+      "ffn_params": 49152,
+      "embed_and_norm_params": 2432,
+      "mqar_acc_mean": 0.2213,
+      "mqar_acc_std": 0.0007,
+      "train_sec": 66.08
+    },
+    "looped_transformer": {
+      "total_params": 43264,
+      "mixer_bulk_params": 16384,
+      "ffn_params": 24576,
+      "embed_and_norm_params": 2304,
+      "mqar_acc_mean": 0.2145,
+      "mqar_acc_std": 0.001,
+      "train_sec": 61.56
+    },
+    "positive_ssm": {
+      "total_params": 84480,
+      "mixer_bulk_params": 32896,
+      "ffn_params": 49152,
+      "embed_and_norm_params": 2432,
+      "mqar_acc_mean": 0.1715,
+      "mqar_acc_std": 0.005,
+      "train_sec": 79.04
+    },
+    "zero_bulk_clifford": {
+      "total_params": 51584,
+      "mixer_bulk_params": 0,
+      "ffn_params": 49152,
+      "embed_and_norm_params": 2432,
+      "mqar_acc_mean": 0.066,
+      "mqar_acc_std": 0.0055,
+      "train_sec": 40.13
+    },
+    "clifford_rotor": {
+      "total_params": 94106,
+      "mixer_bulk_params": 42522,
+      "ffn_params": 49152,
+      "embed_and_norm_params": 2432,
+      "mqar_acc_mean": 0.2627,
+      "mqar_acc_std": 0.0008,
+      "train_sec": 157.4
+    },
+    "clifford_hybrid": {
+      "total_params": 67968,
+      "mixer_bulk_params": 16384,
+      "ffn_params": 49152,
+      "embed_and_norm_params": 2432,
+      "mqar_acc_mean": 0.2772,
+      "mqar_acc_std": 0.1172,
+      "train_sec": 26.46
+    }
+  },
+  "pillar3_real_english": {
+    "models": {
+      "transformer": {
+        "total_params": 261920,
+        "mixer_bulk_params": 102400,
+        "ffn_params": 153600,
+        "embed_and_norm_params": 5920,
+        "steps": 400,
+        "val_bpb": 2.931,
+        "val_ppl": 7.627,
+        "train_sec": 163.4,
+        "ms_per_step_ctx96": 10.24,
+        "kv_state_kb_4k": 5120.0,
+        "kv_state_kb_32k": 40960.0,
+        "kv_state_kb_128k": 163840.0,
+        "loop_extrap_bpb": {},
+        "sample_text": "And mandercom: lordey het eve wale them forst be my thy forst me bord be weet, whe is a chaspe beest for icher"
+      },
+      "looped_transformer": {
+        "total_params": 69440,
+        "mixer_bulk_params": 25600,
+        "ffn_params": 38400,
+        "embed_and_norm_params": 5440,
+        "steps": 400,
+        "val_bpb": 3.0803,
+        "val_ppl": 8.458,
+        "train_sec": 102.5,
+        "ms_per_step_ctx96": 11.98,
+        "kv_state_kb_4k": 5120.0,
+        "kv_state_kb_32k": 40960.0,
+        "kv_state_kb_128k": 163840.0,
+        "loop_extrap_bpb": {
+          "2": 5.3669,
+          "4": 3.0803,
+          "6": 3.2791
+        },
+        "sample_text": " / Go mantercos: lord, lattsery wall them forst be my thy fors bet bead to weer, wes whit che pe berseg thave er"
+      },
+      "positive_ssm": {
+        "total_params": 262240,
+        "mixer_bulk_params": 102720,
+        "ffn_params": 153600,
+        "embed_and_norm_params": 5920,
+        "steps": 300,
+        "val_bpb": 2.8449,
+        "val_ppl": 7.185,
+        "train_sec": 86.0,
+        "ms_per_step_ctx96": 24.51,
+        "kv_state_kb_4k": 0.62,
+        "kv_state_kb_32k": 0.62,
+        "kv_state_kb_128k": 0.62,
+        "loop_extrap_bpb": {},
+        "sample_text": " / God, my be sundos, I het's likes and mour / there of thy forst me bead be weer, and is a chat dothere, / Seave ea"
+      },
+      "zero_bulk_clifford": {
+        "total_params": 159520,
+        "mixer_bulk_params": 0,
+        "ffn_params": 153600,
+        "embed_and_norm_params": 5920,
+        "steps": 400,
+        "val_bpb": 3.1306,
+        "val_ppl": 8.758,
+        "train_sec": 100.9,
+        "ms_per_step_ctx96": 9.02,
+        "kv_state_kb_4k": 0.62,
+        "kv_state_kb_32k": 0.62,
+        "kv_state_kb_128k": 0.62,
+        "loop_extrap_bpb": {},
+        "sample_text": " / Go's my ocom: / ENES: / Whet er wisseres / And him be my thy fors bet bord to weeman the sit che pe bell wand in er"
+      },
+      "clifford_rotor": {
+        "total_params": 148346,
+        "mixer_bulk_params": 65946,
+        "ffn_params": 76800,
+        "embed_and_norm_params": 5600,
+        "steps": 200,
+        "val_bpb": 3.1313,
+        "val_ppl": 8.762,
+        "train_sec": 116.8,
+        "ms_per_step_ctx96": 57.89,
+        "kv_state_kb_4k": 6.56,
+        "kv_state_kb_32k": 6.56,
+        "kv_state_kb_128k": 6.56,
+        "loop_extrap_bpb": {},
+        "sample_text": "What and ocoshilorde laftsery was ans mour / RY be my thy forst me bof hall temy ans is a che plotsest a tay wer"
+      },
+      "clifford_hybrid": {
+        "total_params": 185120,
+        "mixer_bulk_params": 25600,
+        "ffn_params": 153600,
+        "embed_and_norm_params": 5920,
+        "steps": 400,
+        "val_bpb": 2.9828,
+        "val_ppl": 7.905,
+        "train_sec": 58.6,
+        "ms_per_step_ctx96": 8.67,
+        "kv_state_kb_4k": 1280.47,
+        "kv_state_kb_32k": 10240.47,
+        "kv_state_kb_128k": 40960.47,
+        "loop_extrap_bpb": {},
+        "sample_text": " / GLOUCESTER: / Andor kill't'e mans eath mour, the deves your stere bord be weet, at his a chad. /  / SIUS: / A may wer"
+      }
+    },
+    "scaling_sweep": {
+      "transformer": [
+        {
+          "d_model": 48,
+          "total_params": 95712,
+          "mixer_params": 36864,
+          "val_bpb": 3.3745
+        },
+        {
+          "d_model": 64,
+          "total_params": 168576,
+          "mixer_params": 65536,
+          "val_bpb": 3.4123
+        },
+        {
+          "d_model": 80,
+          "total_params": 261920,
+          "mixer_params": 102400,
+          "val_bpb": 3.1544
+        },
+        {
+          "d_model": 112,
+          "total_params": 510048,
+          "mixer_params": 200704,
+          "val_bpb": 3.115
+        }
+      ],
+      "zero_bulk_clifford": [
+        {
+          "d_model": 48,
+          "total_params": 58848,
+          "mixer_params": 0,
+          "val_bpb": 3.3666
+        },
+        {
+          "d_model": 64,
+          "total_params": 103040,
+          "mixer_params": 0,
+          "val_bpb": 3.3461
+        },
+        {
+          "d_model": 80,
+          "total_params": 159520,
+          "mixer_params": 0,
+          "val_bpb": 3.298
+        },
+        {
+          "d_model": 112,
+          "total_params": 309344,
+          "mixer_params": 0,
+          "val_bpb": 3.2771
+        }
+      ],
+      "clifford_hybrid": [
+        {
+          "d_model": 48,
+          "total_params": 68064,
+          "mixer_params": 9216,
+          "val_bpb": 3.3191
+        },
+        {
+          "d_model": 64,
+          "total_params": 119424,
+          "mixer_params": 16384,
+          "val_bpb": 3.2189
+        },
+        {
+          "d_model": 80,
+          "total_params": 185120,
+          "mixer_params": 25600,
+          "val_bpb": 3.1702
+        },
+        {
+          "d_model": 112,
+          "total_params": 359520,
+          "mixer_params": 50176,
+          "val_bpb": 3.1405
+        }
+      ]
+    }
+  },
+  "pillar4_collapse": {
+    "base_val_bpb": 2.931,
+    "heads_sorted_by_r2": [
+      {
+        "layer": 3,
+        "head": 2,
+        "toeplitz_r2": 0.6734,
+        "mean_lag": 1.52
+      },
+      {
+        "layer": 3,
+        "head": 0,
+        "toeplitz_r2": 0.6286,
+        "mean_lag": 19.8
+      },
+      {
+        "layer": 3,
+        "head": 3,
+        "toeplitz_r2": 0.5451,
+        "mean_lag": 14.68
+      },
+      {
+        "layer": 2,
+        "head": 1,
+        "toeplitz_r2": 0.4987,
+        "mean_lag": 2.11
+      },
+      {
+        "layer": 2,
+        "head": 0,
+        "toeplitz_r2": 0.4499,
+        "mean_lag": 1.23
+      },
+      {
+        "layer": 1,
+        "head": 1,
+        "toeplitz_r2": 0.4496,
+        "mean_lag": 2.9
+      },
+      {
+        "layer": 3,
+        "head": 1,
+        "toeplitz_r2": 0.427,
+        "mean_lag": 5.34
+      },
+      {
+        "layer": 1,
+        "head": 3,
+        "toeplitz_r2": 0.356,
+        "mean_lag": 1.7
+      },
+      {
+        "layer": 1,
+        "head": 0,
+        "toeplitz_r2": 0.3527,
+        "mean_lag": 5.68
+      },
+      {
+        "layer": 2,
+        "head": 2,
+        "toeplitz_r2": 0.3405,
+        "mean_lag": 9.25
+      },
+      {
+        "layer": 1,
+        "head": 2,
+        "toeplitz_r2": 0.3253,
+        "mean_lag": 4.45
+      },
+      {
+        "layer": 0,
+        "head": 2,
+        "toeplitz_r2": 0.2902,
+        "mean_lag": 9.48
+      },
+      {
+        "layer": 0,
+        "head": 3,
+        "toeplitz_r2": 0.1821,
+        "mean_lag": 20.25
+      },
+      {
+        "layer": 0,
+        "head": 1,
+        "toeplitz_r2": 0.1706,
+        "mean_lag": 15.03
+      },
+      {
+        "layer": 2,
+        "head": 3,
+        "toeplitz_r2": 0.1648,
+        "mean_lag": 7.79
+      },
+      {
+        "layer": 0,
+        "head": 0,
+        "toeplitz_r2": 0.1555,
+        "mean_lag": 17.44
+      }
+    ],
+    "mean_toeplitz_r2": 0.3756,
+    "n_heads_r2_gt_050": 3,
+    "zero_shot_collapse_curve": [
+      {
+        "frac_replaced": 0.0,
+        "n_replaced": 0,
+        "val_bpb": 2.931,
+        "delta_bpb": 0.0
+      },
+      {
+        "frac_replaced": 0.25,
+        "n_replaced": 4,
+        "val_bpb": 2.9831,
+        "delta_bpb": 0.0521
+      },
+      {
+        "frac_replaced": 0.5,
+        "n_replaced": 8,
+        "val_bpb": 3.1993,
+        "delta_bpb": 0.2683
+      },
+      {
+        "frac_replaced": 0.75,
+        "n_replaced": 12,
+        "val_bpb": 3.458,
+        "delta_bpb": 0.527
+      },
+      {
+        "frac_replaced": 1.0,
+        "n_replaced": 16,
+        "val_bpb": 3.5869,
+        "delta_bpb": 0.6558
+      }
+    ],
+    "zero_bulk_o1_step_us": 1783.2,
+    "zero_bulk_o1_tok_per_sec": 560.8
+  },
+  "total_runtime_sec": 3240.8
+}

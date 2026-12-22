@@ -1,0 +1,23 @@
+{
+  "title": "LLM-ZeroBulk: Training-Free O(1) Symbolic Attention Surgery, Self-Recall-Error KV Routing, CliffordLM, and Zero-Overhead Taint Automata",
+  "description": "Reproducible empirical suite evaluating zero-bulk-parameter mathematical operators on pretrained Qwen2.5-1.5B-Instruct and from-scratch CliffordLM models. Includes: (1) ZeroBulk LoLA-Clifford Self-Recall-Error (SRE) query-agnostic KV routing achieving 83.3% exact / 91.7% digit evicted NIAH at 3.50 MB FP16 with zero training (beating R-KV, H2O, StreamingLLM, and 230K-param calibrated dense Delta-Rule); (2) Dual-Probe Whole-Layer O(1) Sink+3-EMA symbolic attention collapse deleting 39.3% of real KV layers while rescuing 100% NIAH zero-shot; (3) a 0-parameter algebraic state tracker (0.86B transitions/s) and taint/capability policy automaton blocking 16/16 indirect prompt injections at +0.2 ms overhead; and (4) the 4-pillar CliffordLM sequence architecture benchmark.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Lewis, Laeron",
+      "affiliation": "Queen's University",
+      "orcid": "0009-0004-5418-4965"
+    }
+  ],
+  "keywords": [
+    "large language models",
+    "KV-cache compression",
+    "symbolic attention collapse",
+    "Clifford algebra",
+    "Delta rule",
+    "prompt injection defense",
+    "taint automaton",
+    "Qwen2.5"
+  ]
+}

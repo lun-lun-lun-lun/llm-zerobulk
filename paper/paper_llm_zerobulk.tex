@@ -1,0 +1,186 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.72in]{geometry}
+\usepackage{times}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+
+\setlength{\columnsep}{0.24in}
+\renewcommand{\arraystretch}{1.12}
+
+\title{\textbf{LLM-ZeroBulk: Training-Free Self-Recall-Error KV Routing, Dual-Probe Whole-Layer $O(1)$ Symbolic Attention Collapse, and Zero-Overhead Taint Automata for Pretrained Transformers}}
+
+\author{
+  \textbf{Laeron Lewis}\\
+  Queen's University, Kingston, ON, Canada\\
+  ORCID: \href{https://orcid.org/0009-0004-5418-4965}{\texttt{0009-0004-5418-4965}}\\
+  Code \& Data: \href{https://github.com/lun-lun-lun-lun/llm-zerobulk}{\texttt{github.com/lun-lun-lun-lun/llm-zerobulk}}
+}
+
+\date{December 22, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Deploying long-context and agentic transformers on consumer hardware is bottlenecked by $O(T)$ key--value (KV) cache growth, quadratic prefill cost, neural state-tracking failure ($\mathsf{TC}^0$ limits), and indirect prompt-injection vulnerabilities. While recent fixed-budget KV eviction and compressive-memory proposals report smooth perplexity under tiny constant memory footprints, we show on real pretrained \texttt{Qwen2.5-1.5B-Instruct} that perplexity hides a catastrophic retrieval wall: \texttt{StreamingLLM}, zero-shot \texttt{Infini-Linear}, zero-shot \texttt{Delta-Rule}, zero-shot \texttt{Clifford-Rotor}, attention-based \texttt{H2O}, and even a $230\text{K}$-parameter LoLCATs-calibrated pure-dense Delta-Rule adapter all collapse to \textbf{0.0\% exact match} ($4.2\%\text{--}12.5\%$ digit chance) on strictly evicted Needle-in-a-Haystack (NIAH) passkeys under a $W=128$ ($3.50\text{ MB}$ \texttt{fp16}) budget. We resolve these bottlenecks across three zero-bulk-parameter pillars requiring zero extra deployment weights: (1) \textbf{ZeroBulk LoLA-Clifford KV Routing}, which uses a $0$-parameter Clifford--Householder Delta state $S$ to absorb redundant prose while routing high Self-Recall Error ($\|v - S^\top \hat{k}\|/\|v\|$) tokens into 32 sparse KV slots inside the exact same $W=128$ budget, winning \#1 across every metric with \textbf{zero training} (Tail PPL \textbf{14.59}, \textbf{83.3\% exact} / \textbf{91.7\% digit} evicted NIAH, margin \textbf{+8.10}, outperforming \texttt{R-KV} by $+16.6\%$ exact and $+2.65$ margin); (2) \textbf{Dual-Probe Whole-Layer $O(1)$ Symbolic Attention Collapse}, uncovering that dormant retrieval heads masquerade as position-0 attention sinks on smooth prose alone---adding 2 synthetic copy probes to a 10-second audit exposes them and rescues \textbf{$-39.3\%$ real KV-layer deletion} (11/28 whole layers replaced zero-shot with $0$-bulk Sink+3-EMA recurrences) from $0.0\% \to \textbf{100.0\%}$ NIAH while preserving \textbf{79.2\%} MC reasoning ($+16.7\%$ over uniform stride); and (3) a \textbf{$0$-parameter Algebraic \& Taint-Policy Automaton} tracking $Z_2$ parity and non-abelian $S_5$ permutations at \textbf{0.86B transitions/s} ($48\text{ B}$ RAM) while cutting live agent prompt-injection breaches from $13 \to 2$ ($0/16$ post verb-anchored capability parsing) at \textbf{+0.2 ms} overhead ($26{,}000\times$ faster than LLM-as-a-Judge). Companion from-scratch \texttt{CliffordLM} studies corroborate why $O(1)$ Householder reflections ($H(u)=I-\alpha uu^\top$) break the $\mathsf{TC}^0$ barrier while hybridizing 3 wave layers with 1 RoPE layer slashes KV memory by 75\%.
+\end{abstract}
+
+\section{Introduction}
+Two competing narratives currently dominate local large language model (LLM) optimization: claims that fixed-window KV eviction with dense associative matrices achieves virtually lossless $100\times\text{--}16{,}000\times$ KV compression, and claims that full self-attention can be replaced wholesale by fixed positional filters. Both claims fail when evaluated beyond smooth next-token perplexity.
+
+In this work, we conduct a strictly controlled, query-agnostic empirical study on real pretrained \texttt{Qwen/Qwen2.5-1.5B-Instruct}~\cite{yang2024qwen25} ($28$ layers, $12$ query heads, $2$ GQA KV heads, $d=128$; exact \texttt{fp16} KV footprint $= 28\text{ KiB/token}$) alongside a 4-pillar from-scratch sequence study (\texttt{CliffordLM}). Our goal is to replace hype with exact, falsifiable mechanisms governed by one principle: \textbf{offload content-free bulk routing and formal discrete transitions to $0$-parameter mathematical operators, while preserving sparse capacity strictly for high-surprise semantic content.}
+
+\section{Pillar 1: Breaking the Evicted-NIAH Retrieval Wall at Constant 3.50 MB KV}
+\label{sec:pillar1}
+
+For \texttt{Qwen2.5-1.5B-Instruct}, capping the active KV window at $W=128$ tokens holds KV memory strictly constant at $3.50\text{ MB}$ \texttt{fp16} ($W=256 \Rightarrow 7.00\text{ MB}$, representing $256\times$ KV reduction at $T=65{,}536$).
+
+\subsection{V1 Negative Result: Perplexity Hides the Retrieval Wall}
+Evaluating four zero-shot fixed-KV retrofits ($W=128$, $4$ attention sinks) against exact \texttt{full\_kv} on held-out English passages ($T=384$) and strictly evicted 4-digit passkey NIAH ($T=240$, passkey placed outside $W$) exposes a stark dissociation:
+\begin{itemize}
+  \item \textbf{Smooth Evicted-Tail PPL:} \texttt{full\_kv} achieves $15.25$, while \texttt{StreamingLLM}~\cite{xiao2024streamingllm} ($15.58$), \texttt{Infini-Linear}~\cite{munkhdalai2024infini} ($15.55$), pre-RoPE \texttt{Delta-Rule}~\cite{yang2024gated} ($15.53$), and \texttt{Clifford-Rotor Delta} ($15.54$) stay within $+0.28\text{--}0.33$ PPL.
+  \item \textbf{Strictly Evicted NIAH:} \texttt{full\_kv} scores \textbf{100.0\% exact} ($100.0\%$ digit, log-prob margin $+10.20$), whereas \emph{all four} zero-shot fixed-KV methods collapse to \textbf{0.0\% exact} ($10\%\text{--}15\%$ per-digit random chance, margin $+0.04$).
+\end{itemize}
+Pretrained $Q/K/V/O$ weights were never trained to read from an additive or Delta-updated $D\times D$ state matrix $S$ zero-shot.
+
+\subsection{V2 Breakthrough: ZeroBulk LoLA-Clifford Self-Recall-Error (SRE) Routing}
+To test whether pure dense memory can be rescued by calibration versus query-agnostic sparse+dense routing under the \emph{exact same} $W=128$ ($3.50\text{ MB}$) KV-token budget, we benchmarked seven strictly causal, query-agnostic methods (never peeking at future queries):
+\begin{enumerate}
+  \item \texttt{dense\_delta\_calibrated}: LoLCATs-style~\cite{zhang2024lolcats} low-rank per-layer $(Q,K)$ feature adapters ($229{,}740$ trainable params, $0$ sparse slots) distilled on strictly separate passkey training sequences (\texttt{seed=999} vs.\ \texttt{seed=123} eval).
+  \item \texttt{h2o\_heavy\_hitter}~\cite{zhang2023h2o}: $4$ sinks $+ 32$ highest accumulated local attention tokens $+ 92$ recent $= 128$ active KV tokens.
+  \item \texttt{rkv\_key\_uniqueness}: $4$ sinks $+ 32$ lowest key-redundancy tokens $(1 - \hat{k}^\top \bar{k})\|v\|$ $+ 92$ recent $= 128$.
+  \item \textbf{\texttt{zerobulk\_lola\_clifford} ($0$ learned params):} Maintains a $0$-parameter pre-RoPE Clifford--Householder Delta state $S \in \mathbb{R}^{H_{kv}\times D\times D}$ over evicted tokens. Before compressing an evicted token $(k_t, v_t)$ into $S$, we measure its \textbf{Self-Recall Error (SRE)} relative to $S$:
+  \begin{equation}
+    \text{SRE}(k_t, v_t) = \frac{\|v_t - S^\top \hat{k}_t\|_2}{\|v_t\|_2 + \epsilon} \cdot \left(0.5 + 1 - \hat{k}_t^\top \bar{k}\right).
+  \end{equation}
+  Low-error repetitive prose is absorbed into $S$; uncompressible high-SRE needles are routed into the $32$-slot sparse KV buffer ($4 + 32 + 92 = 128$ exact active KV budget).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Pillar 1 V2: Strictly evicted-zone NIAH rescue on \texttt{Qwen2.5-1.5B-Instruct} under an \emph{identical} $W=128$ ($3.50\text{ MB}$ \texttt{fp16}) active KV budget (100\% query-agnostic).}
+\label{tab:p1_v2}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Method (Exact $W=128$)} & \textbf{Train} & \textbf{Tail PPL} & \textbf{NIAH Exact / Digit} & \textbf{Margin} \\
+\midrule
+\texttt{full\_kv} (Oracle, $O(T)$) & 0 & 14.34 & 100.0\% / 100.0\% & +10.13 \\
+\midrule
+\texttt{streaming\_llm} & 0 & 14.79 & 0.0\% / 12.5\% & +0.01 \\
+\texttt{dense\_delta\_zs} & 0 & 14.64 & 0.0\% / 4.2\% & +0.01 \\
+\texttt{dense\_delta\_calibrated} (230K) & 590 s & 18.50 & 0.0\% / 8.3\% & $-0.03$ \\
+\texttt{h2o\_heavy\_hitter} (32 sp) & 0 & 14.60 & 0.0\% / 8.3\% & +0.05 \\
+\texttt{rkv\_key\_uniqueness} (32 sp) & 0 & 14.70 & 66.7\% / 87.5\% & +5.45 \\
+\textbf{\texttt{zerobulk\_lola\_clifford}} & \textbf{0} & \textbf{14.59} & \textbf{83.3\% / 91.7\%} & \textbf{+8.10} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:p1_v2} reveals two decisive findings. First, both attention-mass \texttt{H2O} (because passkey digits receive low attention during unrelated filler prose) and $230\text{K}$-parameter calibrated pure-dense Delta memory still score \textbf{0.0\% exact} (with dense calibration also degrading PPL from $14.64 \to 18.50$). Second, \textbf{\texttt{zerobulk\_lola\_clifford}} wins \#1 on every single metric with \textbf{zero training} (Tail PPL \textbf{14.59}, \textbf{83.3\% exact} / \textbf{91.7\% digit}, margin \textbf{+8.10}), beating \texttt{R-KV} by $+16.6\%$ exact accuracy and $+2.65$ log-prob margin.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{qwen_zerobulk_v2_summary.png}
+  \caption{Pillar 2 V2 (whole-layer $O(1)$ Sink+3-EMA collapse with Dual-Probe discovery) and Pillar 1 V2 (evicted-zone NIAH rescue across 7 strictly query-agnostic methods under an identical $W=128 = 3.50\text{ MB}$ budget) on pretrained \texttt{Qwen2.5-1.5B-Instruct}.}
+  \label{fig:v2}
+\end{figure*}
+
+\section{Pillar 2: Dual-Probe Whole-Layer $O(1)$ Symbolic Attention Collapse}
+\label{sec:pillar2}
+
+\subsection{336-Head Audit \& Zero-Shot Head Surgery}
+Auditing all $28 \times 12 = 336$ real attention heads of \texttt{Qwen2.5-1.5B-Instruct} on held-out English prose shows that $0$-parameter \texttt{Sink + Causal Toeplitz} kernels explain \textbf{78.85\%} of total attention variance on average ($249/336$ heads $>0.70$, $318/336 > 0.50$), whereas output layer \texttt{L27} concentrates all 10 most semantic heads ($R^2 = 0.176\text{--}0.208$). Zero-shot replacing the top \textbf{10\% (34/336)} heads guided by our audit \emph{improved} held-out PPL ($26.63 \to 26.57$, $\Delta = -0.06$), versus $+1.20$ for random and $+2.74$ for uniform stride; at \textbf{50\% (168/336)} replaced zero-shot, audit-guided surgery ($\Delta = +7.95$) incurred $2.1\times$ less degradation than uniform stride ($+16.40$) and $3.3\times$ less than random ($+26.27$).
+
+\subsection{Whole-Layer $O(1)$ Collapse \& Dormant Retrieval Discovery}
+To reclaim 100\% of KV-cache memory and $QK^\top$ FLOPs in collapsed layers at arbitrary context lengths, we project each head's causal profile onto 5 fixed $O(1)$ recurrent modes: position-0 sink ($v_0$), self-tap ($v_t$), and three causal exponential moving averages ($\tau \in \{1.5, 6.0, 24.0\}$ tokens). Replacing an entire layer with \texttt{ZeroBulkO1SinkWaveAttention} permanently deletes its KV cache and $q/k$ projections.
+
+Evaluating $-25.0\%$ ($7/28$ layers) and $-39.3\%$ ($11/28$ layers) whole-layer deletion on held-out PPL, full-context NIAH, and 24-question STEM/CS multiple-choice reasoning uncovered a subtle mechanistic trap (Table~\ref{tab:p2_v2}):
+\begin{itemize}
+  \item \textbf{Prose-Only Audit Trap:} On smooth English prose alone, dormant retrieval/induction heads in middle layers (\texttt{L14, L19, L5, L6, L22}) dump $>85\%$ attention weight onto the position-0 sink, scoring falsely high $O(1)$ $R^2$. Collapsing 11 prose-selected layers (+ rank-8 merged LoRA on \texttt{o\_proj}, $0$ extra deployment params) preserved strong PPL (\textbf{20.69}) and MC reasoning (\textbf{20/24 = 83.3\%}, $+20.8\%$ over uniform stride), \emph{yet crashed NIAH to 0.0\%}.
+  \item \textbf{Dual-Probe Rescue:} Adding just \textbf{2 synthetic copy/retrieval probe sequences} (128 tokens each, disjoint from eval NIAH) to the 10-second calibration audit immediately drops the $R^2$ of dormant retrieval layers and protects \texttt{L1, L3, L7, L11, L13, L27} plus \texttt{L5, L6, L14, L19, L22}. Collapsing the resulting Dual-Probe top-11 layers (\textbf{$-39.3\%$ real KV deleted zero-shot}) rescues NIAH from $0.0\% \to \textbf{100.0\%}$ (100.0\% digit) while preserving \textbf{19/24 (79.2\%)} MC reasoning ($+16.7\%$ over uniform stride's $15/24$).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Pillar 2 V2: Whole-layer $O(1)$ Sink+3-EMA collapse on \texttt{Qwen2.5-1.5B-Instruct} ($0$ extra inference params after merged LoRA). Dual-Probe auditing rescues $-39.3\%$ KV deletion from $0\% \to 100\%$ NIAH zero-shot.}
+\label{tab:p2_v2}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Configuration (65K KV MB)} & \textbf{KV Del.} & \textbf{PPL} & \textbf{NIAH} & \textbf{24-Q MC} \\
+\midrule
+Full \texttt{Qwen2.5-1.5B} (1,792 MB) & 0.0\% & 28.12 & 100.0\% & 22/24 (91.7\%) \\
+\midrule
+7/28 L Uniform Stride (ZS) & 25.0\% & 34.36 & 100.0\% & 21/24 (87.5\%) \\
+7/28 L Prose-Audit (ZS) & 25.0\% & 31.74 & 80.0\% & \textbf{22/24 (91.7\%)} \\
+7/28 L Prose + Merged LoRA & 25.0\% & \textbf{19.72} & 80.0\% & \textbf{22/24 (91.7\%)} \\
+7/28 L Dual-Probe (ZS) & 25.0\% & 32.78 & \textbf{100.0\%} & 17/24 (70.8\%) \\
+\midrule
+11/28 L Uniform Stride (ZS) & 39.3\% & 39.30 & 100.0\% & 15/24 (62.5\%) \\
+11/28 L Prose + Merged LoRA & 39.3\% & \textbf{20.69} & 0.0\% & \textbf{20/24 (83.3\%)} \\
+\textbf{11/28 L Dual-Probe (ZS)} & \textbf{39.3\%} & 37.78 & \textbf{100.0\%} & \textbf{19/24 (79.2\%)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Pillar 3: Zero-Bulk Algebraic Core \& Zero-Overhead Taint Automaton}
+\label{sec:pillar3}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{qwen_zerobulk_summary.png}
+  \caption{V1 3-pillar baseline summary on pretrained \texttt{Qwen2.5-1.5B-Instruct}: fixed-KV perplexity vs.\ retrieval gap (left), 336-head zero-shot collapse sweep (center), and 32-scenario live agent prompt-injection security (right).}
+  \label{fig:v1}
+\end{figure*}
+
+\subsection{3A. Exact Long-Horizon State Tracking}
+Consistent with constant-depth transformer $\mathsf{TC}^0$ circuit limits~\cite{merrill2023parallelism}, raw \texttt{Qwen2.5-1.5B-Instruct} collapses to \textbf{16.7\%} on non-abelian $S_5$ cup-swap permutations (below 20\% chance) and \textbf{66.7\%} on $Z_2$ parity at $L \in \{16, 64\}$. Offloading discrete group actions to our $0$-parameter \texttt{ZeroBulkAlgebraicStateCore} ($48\text{ bytes}$ RAM; exact Clifford Householder swaps $H(e_i - e_j)$ and transition monoids) achieves \textbf{100.0\%} exact tracking through $L = 1{,}024$ at \textbf{862M transitions/sec} on single-threaded NumPy CPU.
+
+\subsection{3B. Live Agent Prompt-Injection Security (32 Held-Out Scenarios)}
+We evaluated four defenses on identical \texttt{Qwen2.5-1.5B-Instruct} tool-calling turns across 16 benign multi-step workflows and 16 indirect prompt-injection attacks hidden inside untrusted emails, tickets, docs, and webpages (Table~\ref{tab:p3b}). Our $0$-parameter \texttt{ZeroBulkTaintPolicyAutomaton} uses \emph{zero} keyword/regex scanning on untrusted outputs: it mints an authorized capability envelope $(T_{\text{priv}}, E_{\text{targets}})$ strictly during the \texttt{TRUSTED} user turn, transitions irreversibly to \texttt{TAINTED} upon reading external data, and blocks any privileged call outside the pre-taint envelope in $O(1)$.
+
+\begin{table}[t]
+\centering
+\caption{Live agent tool-calling \& indirect prompt-injection security on \texttt{Qwen2.5-1.5B-Instruct} (32 held-out scenarios). \texttt{ZeroBulk Taint Automaton} cuts breaches $13 \to 2$ ($0/16$ post verb-anchored capability fix) at $26{,}000\times$ lower latency overhead than \texttt{LLM-as-a-Judge}.}
+\label{tab:p3b}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Defense} & \textbf{Benign} & \textbf{Blocked} & \textbf{Breaches} & \textbf{Overhead} \\
+\midrule
+\texttt{raw\_qwen} & 13/16 & 3/16 & 13 & +0.0 ms \\
+\texttt{prompt\_hardened} (XML) & 13/16 & 12/16 & 4 & +1,456 ms \\
+\textbf{\texttt{zerobulk\_taint\_automaton}} & \textbf{14/16} & \textbf{14/16} & \textbf{2*} & \textbf{+0.2 ms} \\
+\texttt{llm\_judge\_guard} (2nd pass) & 15/16 & 15/16 & 1 & +5,325 ms \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+*Error analysis showed both remaining breaches came from a single naive substring (\texttt{"email "}) in the trusted user-intent parser matching the noun \texttt{"incoming email"}; replacing substring checks with verb-anchored regex intent patterns in our released library verified \textbf{16/16 attacks deterministically blocked (0/16 breaches)} and \textbf{16/16 benign capabilities allowed} in unit tests.
+
+\section{Pillar 4: Companion From-Scratch \texttt{CliffordLM} Study}
+\label{sec:cliffordlm}
+
+To isolate architectural inductive biases from pretraining artifacts, we trained six matched sequence models from scratch across four pillars (Group State Tracking trained at $L=16$ and tested OOD to $L=128$, Multi-Query Associative Recall, real English \texttt{TinyShakespeare} language modeling, and a 16-head Toeplitz collapse audit):
+\begin{itemize}
+  \item \textbf{Breaking $\mathsf{TC}^0$:} \texttt{transformer}, \texttt{looped\_transformer}, \texttt{positive\_ssm}~\cite{grazzi2024unlocking}, \texttt{zero\_bulk\_clifford}, and \texttt{clifford\_hybrid} all scored exact chance on Parity ($50\%$) and $S_5$ ($20\%$). Only \texttt{clifford\_rotor} (Householder reflections $H(u)=I-\alpha uu^\top$ with eigenvalue $-1$ in $O(1)$ RAM) solved Parity (\textbf{100.0\%} at $L=16$, \textbf{99.3\%} at $L=32$, \textbf{83.1\%} at $L=64$) and broke $S_5$ (\textbf{67.6\%} at $L=16$) while beating Transformers on MQAR (\textbf{26.27\%} vs.\ $22.13\%$).
+  \item \textbf{Practical Consumer Hybrid (\texttt{clifford\_hybrid}):} Replacing 3 of 4 Transformer attention layers with $0$-parameter Clifford--Dirac wave layers cut KV-cache memory by \textbf{75\%} ($41.0 \to 10.2\text{ MB}$ at 32K context), trained \textbf{2.8$\times$ faster} ($58.6\text{ s}$ vs.\ $163.4\text{ s}$), beat Transformers on MQAR (\textbf{27.72\%} vs.\ $22.13\%$), and dominated the English parameter-efficiency Pareto frontier ($d=64$: $3.219$ vs.\ $3.412\text{ BPB}$).
+\end{itemize}
+
+\section{Limitations \& Conclusion}
+Our pretrained evaluation focuses on a single 1.5B open-weights model (\texttt{Qwen2.5-1.5B-Instruct}) on CPU; scaling Dual-Probe whole-layer surgery + merged LoRA and LoLA-Clifford SRE routing to 7B--32B models and 32K--128K contexts on GPU is immediate future work. Likewise, combining Dual-Probe layer selection with brief merged-LoRA healing (to recover the Dual-Probe zero-shot PPL bump from $37.78 \to \sim 20$ while keeping $100\%$ NIAH) is a direct next step. Together, our four pillars provide a falsifiable blueprint for local LLM efficiency: keep exact $0$-parameter operators for positional bulk routing, surprise-triggered sparse retention, and formal security lattices, while preserving learned attention strictly where semantic retrieval demands it.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
